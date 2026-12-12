@@ -76,15 +76,6 @@ static void *getData(JNIEnv *env, jbyteArray data, int *len)
     return m;
 }
 
-/* As getData, but for data which libcpdf may keep a pointer to for as long as
- * the PDF exists, rather than copying it (drawJPEGMemory, drawPNGMemory,
- * attachFileFromMemory, attachFileToPageFromMemory). Such memory is
- * deliberately never freed. */
-static void *getRetainedData(JNIEnv *env, jbyteArray data, int *len)
-{
-    return getData(env, data, len);
-}
-
 /* Copy an array of Java byte arrays into a new array of C strings. Free it
  * with freeStrings(). */
 static char **getStrings(JNIEnv *env, jobjectArray data, int *n)
@@ -327,19 +318,6 @@ JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_~
     cpdf_#(str, memory, len);
     free(str);
     free(memory);
-    checkerror(env);
-}
-*/
-
-/* __AUTODEF string->retained->unit
-JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_~
-  (JNIEnv *env, jobject jobj, jbyteArray s, jbyteArray data)
-{
-    char *str = getString(env, s);
-    int len;
-    void *memory = getRetainedData(env, data, &len);
-    cpdf_#(str, memory, len);
-    free(str);
     checkerror(env);
 }
 */
@@ -773,8 +751,8 @@ JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_~
 JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_startup
   (JNIEnv *env, jobject jobj)
 {
-    char *argv[] = {"jcpdf", NULL};
-    cpdf_startup(argv);
+    /* libcpdf ignores the argv given to cpdf_startup. */
+    cpdf_startup(NULL);
     checkerror(env);
 }
 
@@ -812,24 +790,21 @@ JNIEXPORT jobject JNICALL Java_com_coherentpdf_Jcpdf_XfromMemory
     return makePDF(env, jobj, result);
 }
 
-/* cpdf_fromMemoryLazy requires that the memory remain available until the PDF
- * is finished with. We pin the Java array here, and release it in
- * fromMemoryLazyRelease. */
-static void *lazymemory;
-
+/* libcpdf copies the data, so there is nothing to release. Kept so that
+ * existing code calling it still works. */
 JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_fromMemoryLazyRelease
   (JNIEnv *env, jobject jobj, jbyteArray data)
 {
-    (*env)->ReleaseByteArrayElements(env, data, lazymemory, 0);
 }
 
 JNIEXPORT jobject JNICALL Java_com_coherentpdf_Jcpdf_XfromMemoryLazy
   (JNIEnv *env, jobject jobj, jbyteArray data, jbyteArray pw)
 {
-    int len = (*env)->GetArrayLength(env, data);
-    lazymemory = (*env)->GetByteArrayElements(env, data, 0);
+    int len;
+    void *memory = getData(env, data, &len);
     char *str = getString(env, pw);
-    int result = cpdf_fromMemoryLazy(lazymemory, len, str);
+    int result = cpdf_fromMemoryLazy(memory, len, str);
+    free(memory);
     free(str);
     if (checkerror(env)) return NULL;
     return makePDF(env, jobj, result);
@@ -1646,9 +1621,10 @@ JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_XattachFileFromMemory
 {
     int pdf = getPDF(env, jobj, opdf);
     int len;
-    void *memory = getRetainedData(env, data, &len);
+    void *memory = getData(env, data, &len);
     char *filename = getString(env, f);
     cpdf_attachFileFromMemory(memory, len, filename, pdf);
+    free(memory);
     free(filename);
     checkerror(env);
 }
@@ -1658,9 +1634,10 @@ JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_XattachFileToPageFromMemory
 {
     int pdf = getPDF(env, jobj, opdf);
     int len;
-    void *memory = getRetainedData(env, data, &len);
+    void *memory = getData(env, data, &len);
     char *filename = getString(env, f);
     cpdf_attachFileToPageFromMemory(memory, len, filename, pdf, pagenumber);
+    free(memory);
     free(filename);
     checkerror(env);
 }
@@ -2224,9 +2201,9 @@ JNIEXPORT void JNICALL Java_com_coherentpdf_Jcpdf_XdrawEndExtended
 /* __AUTO drawEndXObj unit->unit */
 /* __AUTO XdrawUse string->unit */
 /* __AUTO XdrawJPEG string->string->unit */
-/* __AUTO XdrawJPEGMemory string->retained->unit */
+/* __AUTO XdrawJPEGMemory string->data->unit */
 /* __AUTO XdrawPNG string->string->unit */
-/* __AUTO XdrawPNGMemory string->retained->unit */
+/* __AUTO XdrawPNGMemory string->data->unit */
 /* __AUTO XdrawImage string->unit */
 /* __AUTO drawFillOpacity double->unit */
 /* __AUTO drawStrokeOpacity double->unit */

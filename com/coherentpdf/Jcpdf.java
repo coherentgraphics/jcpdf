@@ -432,9 +432,7 @@ public class Jcpdf {
     native Pdf XfromMemoryLazy(byte[] data, byte[] userpw) throws CpdfError;
 
     /** Loads a file from memory and the user password, but lazily like {@link
-    #fromFileLazy(String, String) fromFileLazy}. The caller must use {@link
-    #fromMemoryLazyRelease(byte[]) fromMemoryLazyRelease} to free the memory.
-    It must not free the memory until the PDF is also gone.
+    #fromFileLazy(String, String) fromFileLazy}.
     @param data byte array containing the PDF file
     @param userpw user password
     @return the PDF document
@@ -444,11 +442,14 @@ public class Jcpdf {
         return XfromMemoryLazy(data, encodeUTF8(userpw));
     }
 
-    /** Releases memory returned from <code>{@link #fromMemoryLazy(byte[],
-    String) fromMemoryLazy}</code>
+    /** Does nothing. The data given to <code>{@link #fromMemoryLazy(byte[],
+    String) fromMemoryLazy}</code> is copied, so there is nothing to release.
+    Kept so that existing code still compiles.
     @param data byte array previously passed to {@link #fromMemoryLazy(byte[],
     String) fromMemoryLazy}
-    @throws CpdfError on error */
+    @throws CpdfError on error
+    @deprecated No longer needed. */
+    @Deprecated
     public native void fromMemoryLazyRelease(byte[] data) throws CpdfError;
 
     /** Replaces one PDF with another: the first is deleted, and the second

@@ -184,7 +184,6 @@ public class Testjcpdf
             jcpdf.decryptPdfOwner(pdfenc3, "owner");
         }
         frommemlazy.close();
-        jcpdf.fromMemoryLazyRelease(buf);
     }
 
     static void chapter2(Jcpdf jcpdf) throws Jcpdf.CpdfError
