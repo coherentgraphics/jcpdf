@@ -48,7 +48,9 @@ you can view in your IDE.</p>
 
 <p>Create an instance of the library with, for example <code>Jcpdf.jcpdf = new Jcpdf()</code>. <b>You must call <code>startup()</code> to initialise the library prior to calling any other function.</b></p>
 
-<p>PDFs are of type <code>Jcpdf.Pdf</code>. Page ranges are of type <code>Jcpdf.Range</code>. Both PDFs and ranges are not automatically garbage-collected. Use <code>try</code> or the <code>close()</code> method to dispose of them.</p>
+<p>PDFs are of type <code>Jcpdf.Pdf</code>. They are not automatically garbage-collected. Use <code>try</code> or the <code>close()</code> method to dispose of them.</p>
+
+<p>Page ranges are strings such as <code>"1-3,end"</code> or <code>"all"</code>. See <code>Jcpdf.pageRange</code> for the syntax.</p>
 
 <p>Exceptions are of type <code>Jcpdf.CpdfError</code> and may be raised by any function.</p>
 

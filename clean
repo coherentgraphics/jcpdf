@@ -1,5 +1,5 @@
 rm -f Jcpdf.h com/coherentpdf/*.class com_coherentpdf_Jcpdf.h libjcpdf.dylib jcpdf.dll test/libjcpdf.dylib test/jcpdf.dll libcpdf.dylib foo foo2 foo.diff *.log *.dylib *.so *.dll
-rm -rf testoutputs/*.pdf testoutputs/*.json testoutputs/*.txt
+rm -rf testoutputs/*.pdf testoutputs/*.json testoutputs/*.txt testoutputs/*.png
 rm -f merged.pdf
 rm -f coherentpdf.jar
 rm -f javadoc/*.html javadoc/*.css javadoc/*.js javadoc/*.svg
@@ -10,9 +10,7 @@ rm -rf javadoc/script-dir
 rm -rf javadoc/legal
 rm -rf javadoc/com
 rm -rf com/coherentpdf/Jcpdf.html
-rm -rf com/coherentpdf/Jcpdf.CpdfError.html
-rm -rf com/coherentpdf/Jcpdf.Pdf.html
-rm -rf com/coherentpdf/Jcpdf.Range.html
+rm -rf com/coherentpdf/Jcpdf.*.html
 rm -rf com/coherentpdf/package-summary.html
 rm -rf com/coherentpdf/package-tree.html
 make clean
